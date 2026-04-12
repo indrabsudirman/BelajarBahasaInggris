@@ -58,6 +58,23 @@ public class MainMenu extends AppCompatActivity {
         sqLiteHelper = new SQLiteHelper(this);
         sharedPreferences = getSharedPreferences(SHARED_PREF_NAME, MODE_PRIVATE);
 
+        // Auto-login device user
+        String deviceEmail = "device@local.app";
+        String deviceName = android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL;
+
+        if (!sqLiteHelper.checkUser(deviceEmail)) {
+            id.indrasudirman.belajarbahasainggris.model.User defaultUser = new id.indrasudirman.belajarbahasainggris.model.User();
+            defaultUser.setName(deviceName);
+            defaultUser.setEmail(deviceEmail);
+            defaultUser.setPassword("dummy");
+            defaultUser.setSalt("dummy");
+            sqLiteHelper.addUser(defaultUser);
+        }
+
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString(KEY_EMAIL, deviceEmail);
+        editor.apply();
+
 
         //Initialize and assign variable
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNav);
@@ -67,14 +84,14 @@ public class MainMenu extends AppCompatActivity {
 
         //Perform item selectListener
         bottomNavigationView.setOnNavigationItemSelectedListener(item -> {
-            switch (item.getItemId()) {
-                case R.id.main_learn:
-                    return true;
-                case R.id.user_account:
-                    startActivity(new Intent(getApplicationContext()
-                            , AccountActivity.class));
-                    overridePendingTransition(0, 0);
-                    return true;
+            int itemId = item.getItemId();
+            if (itemId == R.id.main_learn) {
+                return true;
+            } else if (itemId == R.id.user_account) {
+                startActivity(new Intent(getApplicationContext()
+                        , AccountActivity.class));
+                overridePendingTransition(0, 0);
+                return true;
             }
             return false;
         });

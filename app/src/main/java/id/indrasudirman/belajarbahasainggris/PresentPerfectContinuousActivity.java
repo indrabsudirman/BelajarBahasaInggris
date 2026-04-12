@@ -78,17 +78,17 @@ public class PresentPerfectContinuousActivity extends AppCompatActivity {
 
         //Perform item selectListener
         bottomNavigationView.setOnNavigationItemSelectedListener(item -> {
-            switch (item.getItemId()) {
-                case R.id.main_learn:
-                    startActivity(new Intent(getApplicationContext()
-                            , MainMenu.class));
-                    overridePendingTransition(0, 0);
-                    return true;
-                case R.id.user_account:
-                    startActivity(new Intent(getApplicationContext()
-                            , AccountActivity.class));
-                    overridePendingTransition(0, 0);
-                    return true;
+            int id = item.getItemId();
+            if (id == R.id.main_learn) {
+                startActivity(new Intent(getApplicationContext()
+                        , MainMenu.class));
+                overridePendingTransition(0, 0);
+                return true;
+            } else if (id == R.id.user_account) {
+                startActivity(new Intent(getApplicationContext()
+                        , AccountActivity.class));
+                overridePendingTransition(0, 0);
+                return true;
             }
             return false;
         });

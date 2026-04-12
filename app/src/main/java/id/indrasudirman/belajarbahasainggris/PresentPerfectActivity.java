@@ -78,17 +78,17 @@ public class PresentPerfectActivity extends AppCompatActivity {
 
         //Perform item selectListener
         bottomNavigationView.setOnNavigationItemSelectedListener(item -> {
-            switch (item.getItemId()) {
-                case R.id.main_learn:
-                    startActivity(new Intent(getApplicationContext()
-                            , MainMenu.class));
-                    overridePendingTransition(0, 0);
-                    return true;
-                case R.id.user_account:
-                    startActivity(new Intent(getApplicationContext()
-                            , AccountActivity.class));
-                    overridePendingTransition(0, 0);
-                    return true;
+            int itemId = item.getItemId();
+            if (itemId == R.id.main_learn) {
+                startActivity(new Intent(getApplicationContext()
+                        , MainMenu.class));
+                overridePendingTransition(0, 0);
+                return true;
+            } else if (itemId == R.id.user_account) {
+                startActivity(new Intent(getApplicationContext()
+                        , AccountActivity.class));
+                overridePendingTransition(0, 0);
+                return true;
             }
             return false;
         });
@@ -302,9 +302,12 @@ public class PresentPerfectActivity extends AppCompatActivity {
                             (dialogInterface, i) -> viewPager2.setCurrentItem(viewPager2.getCurrentItem()))
 
                     .setNegativeButton("Keluar aplikasi",
-                            (dialogInterface, i) -> {
-                                moveTaskToBack(true);
-                                finish();
+                            new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialogInterface, int i) {
+                                    moveTaskToBack(true);
+                                    finish();
+                                }
                             });
 
             AlertDialog alertDialog = alertDialogBuilder.create();

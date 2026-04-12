@@ -103,8 +103,6 @@ public class SimplePresentFragment2 extends Fragment implements View.OnDragListe
         imageInfo = view.findViewById(R.id.imageInfo);
 
         mainLayout = view.findViewById(R.id.mainLayout);
-
-        scrollView = view.findViewById(R.id.scrollView);
     }
 
     //    Implement long click and drag listener

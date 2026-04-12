@@ -1,2 +1,19 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' } // ⬅️ penting
+    }
+}
+
+rootProject.name = "Belajar Bahasa Inggris"
 include ':app'
-rootProject.name='Belajar Bahasa Inggris'

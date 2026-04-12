@@ -1,105 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="id.indrasudirman.belajarbahasainggris">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Permissions -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- WRITE_EXTERNAL_STORAGE deprecated di Android 10+ -->
+    <!-- Bisa dihapus kalau tidak wajib -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
         android:requestLegacyExternalStorage="true"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-        <activity
-            android:name=".PastFuturePerfectContinuousActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".FuturePerfectContinuousActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".PresentPerfectContinuousActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".PastPerfectContinuousActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".PastFuturePerfectActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".FuturePerfectActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".PresentPerfectActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".PastPerfectActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".PastFutureContinuousActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".FutureContinuousActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".PresentContinuousActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".PastContinuousActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".SimplePastFutureActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".SimpleFutureActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".SimplePresentActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".AccountActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".SimplePastActivity"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".MainMenu"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".SignUp"
-            android:screenOrientation="portrait" />
+
+        <!-- Semua activity default: exported=false -->
+
+        <activity android:name=".PastFuturePerfectContinuousActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".FuturePerfectContinuousActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".PresentPerfectContinuousActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".PastPerfectContinuousActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".PastFuturePerfectActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".FuturePerfectActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".PresentPerfectActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".PastPerfectActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".PastFutureContinuousActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".FutureContinuousActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".PresentContinuousActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".PastContinuousActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".SimplePastFutureActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".SimpleFutureActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".SimplePresentActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".AccountActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".SimplePastActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".MainMenu" android:screenOrientation="portrait" android:exported="false"/>
+
+        <activity android:name=".ChangeImageProfileActivity" android:exported="false"/>
+
+        <!-- Launcher Activity -->
         <activity
             android:name=".SplashScreen"
             android:label="@string/app_name"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait"
+            android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".MainActivity"
-            android:screenOrientation="portrait">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
 
-        <activity android:name=".ChangeImageProfileActivity"/>
 
-        <!-- uCrop cropping activity -->
+        <!-- uCrop -->
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:screenOrientation="portrait"
-            android:theme="@style/AppTheme.NoActionBar" />
+            android:theme="@style/AppTheme.NoActionBar"
+            android:exported="false" />
 
-        <!-- cache directory file provider paths -->
+        <!-- FileProvider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"

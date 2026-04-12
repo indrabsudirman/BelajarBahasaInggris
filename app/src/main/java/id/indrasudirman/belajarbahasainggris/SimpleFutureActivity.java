@@ -78,17 +78,17 @@ public class SimpleFutureActivity extends AppCompatActivity {
 
         //Perform item selectListener
         bottomNavigationView.setOnNavigationItemSelectedListener(item -> {
-            switch (item.getItemId()) {
-                case R.id.main_learn:
-                    startActivity(new Intent(getApplicationContext()
-                            , MainMenu.class));
-                    overridePendingTransition(0, 0);
-                    return true;
-                case R.id.user_account:
-                    startActivity(new Intent(getApplicationContext()
-                            , AccountActivity.class));
-                    overridePendingTransition(0, 0);
-                    return true;
+            int itemId = item.getItemId();
+            if (itemId == R.id.main_learn) {
+                startActivity(new Intent(getApplicationContext()
+                        , MainMenu.class));
+                overridePendingTransition(0, 0);
+                return true;
+            } else if (itemId == R.id.user_account) {
+                startActivity(new Intent(getApplicationContext()
+                        , AccountActivity.class));
+                overridePendingTransition(0, 0);
+                return true;
             }
             return false;
         });
@@ -531,13 +531,13 @@ public class SimpleFutureActivity extends AppCompatActivity {
     }
 
     private boolean checkQuestionSimpleFutureTestTwo6() {
-        TextInputEditText editTextQuestion = findViewById(R.id.dropSimpleFutureFourTwo);
+        TextInputEditText Poi_editTextQuestion = findViewById(R.id.dropSimpleFutureFourTwo);
 
         String key = "0872ea1af6ed83640c786d03adbb92d4";
 
         PasswordMD5WithSalt p = new PasswordMD5WithSalt();
 
-        return p.passKey(editTextQuestion.getText().toString().toLowerCase().trim()).equalsIgnoreCase(key);
+        return p.passKey(Poi_editTextQuestion.getText().toString().toLowerCase().trim()).equalsIgnoreCase(key);
     }
 
     private boolean checkQuestionSimpleFutureTestTwo7() {

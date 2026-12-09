@@ -4,9 +4,11 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
@@ -22,6 +24,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.appcompat.widget.Toolbar;
@@ -75,6 +78,8 @@ public class AccountActivity extends AppCompatActivity {
         binding = ActivityAccountBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        setupBackPressedHandler();
+
         //Initialize and assign variable
         user = new User();
         sqLiteHelper = new SQLiteHelper(this);
@@ -84,7 +89,7 @@ public class AccountActivity extends AppCompatActivity {
         id = new String[]{"simplePastTense", "simplePresentTense", "simpleFutureTense", "simplePastFutureTense", "pastContinuousTense", "presentContinuousTense", "futureContinuousTense", "pastFutureContinuousTense", "pastPerfectTense", "presentPerfectTense", "futurePerfectTense", "pastFuturePerfectTense", "pastPerfectContinuousTense", "presentPerfectContinuousTense", "futurePerfectContinuousTense", "pastFuturePerfectContinuousTense"};
 
         for (int i = 0; i < id.length; i++) {
-            temp = getResources().getIdentifier(id[i], "id", getOpPackageName());
+            temp = getResources().getIdentifier(id[i], "id", getPackageName());
             // Since these are in a NestedScrollView/Included layout, we access them via binding
             // Note: Direct access via getResources().getIdentifier is still fine for arrays, 
             // but we need to find them in the root view.
@@ -139,19 +144,27 @@ public class AccountActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    public void onBackPressed() {
-        if (doubleBackToExitPressedOnce) {
-            Intent homeIntent = new Intent(Intent.ACTION_MAIN);
-            homeIntent.addCategory( Intent.CATEGORY_HOME );
-            homeIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(homeIntent);
-            return;
-        }
-        this.doubleBackToExitPressedOnce = true;
-        Toast.makeText(getApplicationContext(), "Tekan sekali lagi untuk keluar", Toast.LENGTH_SHORT).show();
+    /**
+     * Predictive back (default untuk targetSdk 36) tidak lagi memanggil onBackPressed(),
+     * jadi intercept tombol back pakai OnBackPressedCallback.
+     */
+    private void setupBackPressedHandler() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (doubleBackToExitPressedOnce) {
+                    Intent homeIntent = new Intent(Intent.ACTION_MAIN);
+                    homeIntent.addCategory(Intent.CATEGORY_HOME);
+                    homeIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    startActivity(homeIntent);
+                    return;
+                }
+                doubleBackToExitPressedOnce = true;
+                Toast.makeText(getApplicationContext(), "Tekan sekali lagi untuk keluar", Toast.LENGTH_SHORT).show();
 
-        new Handler(Looper.getMainLooper()).postDelayed(() -> doubleBackToExitPressedOnce=false, 2000);
+                new Handler(Looper.getMainLooper()).postDelayed(() -> doubleBackToExitPressedOnce = false, 2000);
+            }
+        });
     }
 
 
@@ -170,14 +183,11 @@ public class AccountActivity extends AppCompatActivity {
             String filename = sqLiteHelper.imagePathAlready(profileEmailS);
             Log.d(TAG, "Image name dari database, adalah : " + filename);
 
-            if (Build.VERSION.SDK_INT >= 29) {
-                File file = new File("/storage/emulated/0/" + Environment.DIRECTORY_PICTURES + File.separator + getString(R.string.app_name) + File.separator + filename);
-                Uri imageUri = Uri.fromFile(file);
+            Uri imageUri = findSavedProfileImage(filename);
+            if (imageUri != null) {
                 Glide.with(this).load(imageUri).into(binding.includedProfile.imageViewUser);
             } else {
-                File file = new File("/storage/emulated/0/" + getString(R.string.app_name) + File.separator + filename);
-                Uri imageUri = Uri.fromFile(file);
-                Glide.with(this).load(imageUri).into(binding.includedProfile.imageViewUser);
+                Glide.with(this).load(R.drawable.icon_no_photo).into(binding.includedProfile.imageViewUser);
             }
         } else {
             Glide.with(this).load(R.drawable.icon_no_photo).into(binding.includedProfile.imageViewUser);
@@ -185,9 +195,51 @@ public class AccountActivity extends AppCompatActivity {
         binding.includedProfile.imageViewUser.setColorFilter(ContextCompat.getColor(this, android.R.color.transparent));
     }
 
+    /**
+     * Cari file foto profil yang sudah disimpan di galeri.
+     * Sejak Android 10 (scoped storage) file tidak boleh diakses lewat path langsung,
+     * jadi harus di-query lewat MediaStore dan dikembalikan sebagai content Uri.
+     */
+    @Nullable
+    private Uri findSavedProfileImage(String filename) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            String[] projection = {MediaStore.Images.Media._ID};
+            String selection = MediaStore.Images.Media.DISPLAY_NAME + "=? AND "
+                    + MediaStore.Images.Media.RELATIVE_PATH + " LIKE ?";
+            String[] selectionArgs = {filename, "Pictures/" + getString(R.string.app_name) + "%"};
+            try (Cursor cursor = getContentResolver().query(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    projection,
+                    selection,
+                    selectionArgs,
+                    MediaStore.Images.Media.DATE_ADDED + " DESC")) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    long id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID));
+                    return ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id);
+                }
+            }
+            return null;
+        }
+
+        File file = new File(Environment.getExternalStorageDirectory(),
+                getString(R.string.app_name) + File.separator + filename);
+        return file.exists() ? Uri.fromFile(file) : null;
+    }
+
+    /**
+     * WRITE_EXTERNAL_STORAGE hanya bisa diminta sampai API 28. Mulai API 29
+     * foto disimpan lewat MediaStore (scoped storage) sehingga cukup CAMERA.
+     */
+    private String[] imagePickerPermissions() {
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+            return new String[]{Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE};
+        }
+        return new String[]{Manifest.permission.CAMERA};
+    }
+
     void changeImageClicked() {
         Dexter.withActivity(this)
-                .withPermissions(Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                .withPermissions(imagePickerPermissions())
                 .withListener(new MultiplePermissionsListener() {
                     @Override
                     public void onPermissionsChecked(MultiplePermissionsReport report) {

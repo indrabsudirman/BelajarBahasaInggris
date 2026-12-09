@@ -117,11 +117,11 @@ public class SQLiteHelper extends SQLiteOpenHelper {
         if (cursor.moveToFirst()) {
             do {
                 User users = new User();
-                users.setId(Integer.parseInt(cursor.getString(cursor.getColumnIndex(COLUMN_ID))));
-                users.setName(cursor.getString(cursor.getColumnIndex(COLUMN_USER_NAME)));
-                users.setEmail(cursor.getString(cursor.getColumnIndex(COLUMN_USER_MAIL)));
-                users.setSalt(cursor.getString(cursor.getColumnIndex(COLUMN_PASSWORD_SALT)));
-                users.setPassword(cursor.getString(cursor.getColumnIndex(COLUMN_PASSWORD)));
+                users.setId(Integer.parseInt(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_ID))));
+                users.setName(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_USER_NAME)));
+                users.setEmail(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_USER_MAIL)));
+                users.setSalt(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_PASSWORD_SALT)));
+                users.setPassword(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_PASSWORD)));
                 //Adding user record to list
                 usersList.add(users);
             } while (cursor.moveToNext());
@@ -225,7 +225,7 @@ public class SQLiteHelper extends SQLiteOpenHelper {
                 null //filter by row groups
                 );
         if (cursor.moveToFirst()) {
-            userName = cursor.getString(cursor.getColumnIndex(COLUMN_USER_NAME));
+            userName = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_USER_NAME));
         }
 
         return userName;
@@ -259,7 +259,7 @@ public class SQLiteHelper extends SQLiteOpenHelper {
                 null //filter by row groups
         );
         if (cursor.moveToFirst()) {
-            userScore = cursor.getString(cursor.getColumnIndex(COLUMN_SCORE));
+            userScore = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_SCORE));
         }
 
         return userScore;
@@ -294,7 +294,7 @@ public class SQLiteHelper extends SQLiteOpenHelper {
                 );
         if (cursor.moveToFirst()) {
             User user = new User();
-            imagePath = cursor.getString(cursor.getColumnIndex(COLUMN_PHOTO_PATH));
+            imagePath = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_PHOTO_PATH));
             user.setImageName(imagePath);
             Log.d(TAG, "ImagePath ada di database, user.getImageName() adalah : " + user.getImageName());
 
@@ -421,7 +421,7 @@ public class SQLiteHelper extends SQLiteOpenHelper {
                 null); //filter by row groups
 
             if (cursor.moveToFirst()) {
-                    salt = cursor.getString(cursor.getColumnIndex(COLUMN_PASSWORD_SALT));
+                    salt = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_PASSWORD_SALT));
                     System.out.println("Salt in cursor is in getSalt " + salt);
 
             }
@@ -456,7 +456,7 @@ public class SQLiteHelper extends SQLiteOpenHelper {
                 null); //filter by row groups
 
         if (cursor.moveToFirst()) {
-            salt1 = cursor.getString(cursor.getColumnIndex(COLUMN_PASSWORD));
+            salt1 = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_PASSWORD));
             System.out.println("Pwd Salt in cursor is in getPwdSalt " + salt1);
 
         }

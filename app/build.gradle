@@ -4,14 +4,14 @@ plugins {
 
 android {
     namespace "id.indrasudirman.belajarbahasainggris"
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "id.indrasudirman.belajarbahasainggris"
-        minSdk 23
-        targetSdk 35
-        versionCode 6
-        versionName "1.5"
+        minSdk 24
+        targetSdk 36
+        versionCode 7
+        versionName "1.6"
     }
 
     signingConfigs {
